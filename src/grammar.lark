@@ -1,0 +1,25 @@
+start: declaration* value
+
+declaration: _GLOBAL NAME "=" value ";"
+?value: NUMBER -> number
+      | dictionary
+      | expression
+
+dictionary: "{" pair* "}"
+pair: NAME "=" value ";"
+
+expression: "@[" operand "]"
+?operand: NUMBER -> number
+        | NAME -> reference
+        | "+" operand operand -> add
+        | _SQRT operand -> square_root
+        | expression
+
+_GLOBAL: /global(?![a-zA-Z0-9_])/
+_SQRT: /sqrt(?![a-zA-Z0-9_])/
+NAME: /[_A-Z][_a-zA-Z0-9]*/
+NUMBER: /[1-9][0-9]*/
+%import common.WS
+%ignore WS
+%ignore /\/\/[^\r\n]*/
+%ignore /\(\*(?s:.*?)\*\)/
